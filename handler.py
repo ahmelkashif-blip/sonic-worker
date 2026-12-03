@@ -2,6 +2,13 @@
 # output {video_base64} (mp4)
 import os, base64, tempfile, requests, runpod
 from cog import Path
+# keep weights on a network volume if attached, so they download only once
+if os.path.isdir("/runpod-volume"):
+    os.makedirs("/runpod-volume/sonic-checkpoints", exist_ok=True)
+    if not os.path.islink("/src/checkpoints"):
+        import shutil; shutil.rmtree("/src/checkpoints", ignore_errors=True)
+        os.symlink("/runpod-volume/sonic-checkpoints", "/src/checkpoints")
+os.chdir("/src")
 from predict import Predictor
 
 P = Predictor(); P.setup()
